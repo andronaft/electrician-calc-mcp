@@ -22,6 +22,11 @@ MAX_AMPS = 10_000
 MAX_VOLTS = 100_000
 MAX_LENGTH = 100_000  # ft or m: far above any run, low enough that no call can strain the server
 READ_ONLY = ToolAnnotations(read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=False)
+
+
+def _ro(title: str) -> ToolAnnotations:
+    """READ_ONLY with the tool's title: directories (Claude's) read annotations.title."""
+    return READ_ONLY.model_copy(update={"title": title})
 SAFETY = ("An estimate for planning, not a design approval: the local code edition and amendments, equipment "
           "terminal ratings and the inspector (authority having jurisdiction) decide. Work on live circuits only "
           "if you are qualified to.")
@@ -105,7 +110,7 @@ class VoltageDropResult(BaseModel):
     more: AppLinks
 
 
-@server.tool(title="Calculate voltage drop (NEC or IEC)", annotations=READ_ONLY)
+@server.tool(title="Calculate voltage drop (NEC or IEC)", annotations=_ro("Calculate voltage drop (NEC or IEC)"))
 def calculate_voltage_drop(
     wire_size: str = Field(max_length=20, description="NEC: '14', '12 AWG', '1/0', '4/0', '250 kcmil' (18 AWG to "
                                                        "500 kcmil). IEC: mm², e.g. '2.5' or '16 mm²' (0.5 to 300)"),
@@ -260,7 +265,7 @@ class WireSizeResult(BaseModel):
     more: AppLinks
 
 
-@server.tool(title="Size wire and breaker for a load (NEC 310.16 / IEC 60364)", annotations=READ_ONLY)
+@server.tool(title="Size wire and breaker for a load (NEC 310.16 / IEC 60364)", annotations=_ro("Size wire and breaker for a load (NEC 310.16 / IEC 60364)"))
 def size_wire_for_load(
     length: float = Field(gt=0, le=MAX_LENGTH, allow_inf_nan=False, description="One-way length of the run"),
     amps: float | None = Field(None, gt=0, le=MAX_AMPS, allow_inf_nan=False, description="Load current, A"),
@@ -411,7 +416,7 @@ class ConduitFillResult(BaseModel):
     more: AppLinks
 
 
-@server.tool(title="Calculate conduit fill (NEC Chapter 9)", annotations=READ_ONLY)
+@server.tool(title="Calculate conduit fill (NEC Chapter 9)", annotations=_ro("Calculate conduit fill (NEC Chapter 9)"))
 def calculate_conduit_fill(
     conductors: list[ConductorsIn] | None = Field(
         None, max_length=6, description="NEC mode: THHN/THWN-2 conductors by size and count, grounds included"),
@@ -510,7 +515,7 @@ class BoxFillResult(BaseModel):
     more: AppLinks
 
 
-@server.tool(title="Calculate electrical box fill (NEC 314.16)", annotations=READ_ONLY)
+@server.tool(title="Calculate electrical box fill (NEC 314.16)", annotations=_ro("Calculate electrical box fill (NEC 314.16)"))
 def calculate_box_fill(
     box_volume_in3: float = Field(gt=0, le=10_000, allow_inf_nan=False,
                                   description="Box volume in cubic inches: stamped inside plastic boxes; metal 4 in "
@@ -580,7 +585,7 @@ class ConversionResult(BaseModel):
     more: AppLinks
 
 
-@server.tool(title="Convert wire gauge: AWG, kcmil and mm²; aluminum ↔ copper", annotations=READ_ONLY)
+@server.tool(title="Convert wire gauge: AWG, kcmil and mm²; aluminum ↔ copper", annotations=_ro("Convert wire gauge: AWG, kcmil and mm²; aluminum ↔ copper"))
 def convert_wire_size(
     conversion: Literal["awg_to_mm2", "mm2_to_awg", "kcmil_to_mm2", "aluminum_to_copper", "copper_to_aluminum"],
     size: str = Field(max_length=20, description="awg_to_mm2: '12', '4/0' or '0000'; mm2_to_awg and the aluminum ↔ "
