@@ -1,5 +1,7 @@
 # electrician-calc-mcp
 
+[![electrician-calc-mcp MCP server](https://glama.ai/mcp/servers/andronaft/electrician-calc-mcp/badges/score.svg)](https://glama.ai/mcp/servers/andronaft/electrician-calc-mcp)
+
 Electrical wiring math as an MCP server: voltage drop in volts and percent with the smallest wire that stays under
 3 %, wire and breaker size for a load by amps and distance (NEC 310.16 with derating, or IEC 60364-5-52), conduit fill
 (how many THHN wires fit in EMT or PVC), NEC 314.16 box fill, and AWG ↔ mm² conversion. Copper or aluminum, DC,
@@ -70,6 +72,11 @@ Ask, for example: *"What size wire for a 50 A subpanel 130 ft away at 240 V?"* o
 Not covered here: run sections with different conditions, motor branch circuits (430), panel load calculations and
 the other calculators of the app. Results are estimates for planning: the code edition your area has adopted, local
 amendments, equipment terminal ratings and the inspector decide. Work on live circuits only if you are qualified to.
+
+## Try it on Glama
+
+The server is listed on [Glama](https://glama.ai/mcp/servers/andronaft/electrician-calc-mcp). There you can see its tools and quality score and call them in the browser
+with [MCP Inspector](https://glama.ai/mcp/inspector) before you install anything.
 
 ## Run and test
 
