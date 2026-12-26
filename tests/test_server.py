@@ -98,6 +98,20 @@ class Tools(unittest.TestCase):
         self.assertAlmostEqual(r["max_length_within_limit"], 25, delta=0.05)
         self.assertAlmostEqual(r["power_loss_watts"], 115.2, places=1)
 
+    def test_voltage_drop_iec_says_capacity_is_not_checked(self):
+        # 1.5 mm² on 60 A over 2 m drops 1.6 %: within the limit, and a fire. Method C, PVC carries 19.5 A.
+        ok, r = call("calculate_voltage_drop", {"standard": "iec", "wire_size": "1.5", "amps": 60, "length": 2})
+        self.assertTrue(ok, r)
+        self.assertTrue(any("can carry 60 A" in w and "size_wire_for_load" in w for w in r["warnings"]), r["warnings"])
+
+    def test_voltage_drop_unlisted_aluminum(self):
+        # Table 310.16 has no 14 AWG aluminum: never within the limit, whatever the drop.
+        ok, r = call("calculate_voltage_drop", {"wire_size": "14", "amps": 60, "length": 5, "conductor": "aluminum"})
+        self.assertTrue(ok, r)
+        self.assertFalse(r["within_limit"])
+        self.assertIn("310.16", r["warnings"][0])
+        self.assertEqual(r["smallest_size_within_limit"], "4 AWG")
+
     def test_voltage_drop_overloaded_wire(self):
         # 14 AWG on 20 A: NEC 240.4(D) allows 15 A, whatever the drop.
         ok, r = call("calculate_voltage_drop", {"wire_size": "14", "amps": 20, "length": 10})
