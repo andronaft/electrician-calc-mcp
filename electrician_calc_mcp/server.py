@@ -96,7 +96,8 @@ class VoltageDropResult(BaseModel):
     voltage_at_load_volts: float
     power_loss_watts: float = Field(description="I²R heat in the conductors")
     limit_percent: float
-    within_limit: bool = Field(description="Drop within the limit and (NEC) the wire carries the current")
+    within_limit: bool = Field(description="Drop within the limit and (NEC) the wire carries the current; "
+                                           "IEC: the drop only, see warnings")
     wire_max_current_amps: float | None = Field(
         None, description="NEC only: Table 310.16 at 75 °C, capped by 240.4(D) for 14–10 AWG, × parallel runs")
     smallest_size_within_limit: str | None = Field(
@@ -167,7 +168,7 @@ def calculate_voltage_drop(
 
     def carries(s: e.Size) -> bool:
         cap = max_current(s)
-        return cap is None or amps <= cap * parallel_runs
+        return iec if cap is None else amps <= cap * parallel_runs
 
     wire_max = max_current(size)
     overloaded = not carries(size)
@@ -189,7 +190,13 @@ def calculate_voltage_drop(
                                parallel_runs)
     wire_text = f"{f'{parallel_runs} × ' if parallel_runs > 1 else ''}{size.label} {'Cu' if copper else 'Al'}"
     warnings = []
-    if overloaded:
+    if iec:
+        warnings.append(f"Voltage drop only: not checked whether the cable can carry {amps:g} A, so no size here is safe "
+                        "to install on this result alone. Size it by current-carrying capacity (IEC 60364-5-52) with "
+                        "size_wire_for_load.")
+    elif wire_max is None:
+        warnings.append(f"{wire_text} is not in NEC Table 310.16: it is not permitted for this load.")
+    elif overloaded:
         warnings.append(f"{wire_text} is too small for {amps:g} A: it may carry {wire_max * parallel_runs:g} A at "
                         "most (NEC 310.16 75 °C, 240.4(D)).")
     if not ok:
